@@ -3,7 +3,7 @@ import sqlite3
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 # ================= CONFIG =================
-TOKEN = "8818868187:AAH8SdBo_M5eEoMS0wYy8tJJuN2ntUymGF0"
+TOKEN = "8818868187:AAHlmOlCtUpsoXkIkXTSQyyj4BKLd7oJQno"
 ADMIN_USERNAME = "Rolex8433"
 
 bot = telebot.TeleBot(TOKEN)
