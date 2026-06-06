@@ -1,9 +1,10 @@
 import telebot
-import sqlite3
+import os
+import psycopg2
 from telebot.types import InlineKeyboardMarkup, InlineKeyboardButton
 
 # ================= CONFIG =================
-TOKEN = "8818868187:AAHlmOlCtUpsoXkIkXTSQyyj4BKLd7oJQno"
+TOKEN = "8818868187:AAFgcsAFakShFYkZCxG16Vj4PA44qmxJeFk"
 ADMIN_USERNAME = "Rolex8433"
 
 bot = telebot.TeleBot(TOKEN)
@@ -15,20 +16,27 @@ CHANNELS = [
 ]
 
 # ================= DATABASE =================
-conn = sqlite3.connect("users.db", check_same_thread=False)
+conn = psycopg2.connect(os.environ["DATABASE_URL"])
 cursor = conn.cursor()
 
 cursor.execute("""
 CREATE TABLE IF NOT EXISTS users (
-    user_id INTEGER PRIMARY KEY,
+    user_id BIGINT PRIMARY KEY,
     username TEXT
 )
 """)
 conn.commit()
 
 def save_user(user):
-    cursor.execute("INSERT OR REPLACE INTO users VALUES (?, ?)",
-                   (user.id, user.username or "NoUsername"))
+    cursor.execute("""
+        INSERT INTO users (user_id, username)
+        VALUES (%s, %s)
+        ON CONFLICT (user_id)
+        DO UPDATE SET username = EXCLUDED.username
+    """, (
+        user.id,
+        user.username or "NoUsername"
+    ))
     conn.commit()
 
 def get_users():
